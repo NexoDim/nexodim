@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexodim</title>
+<meta name="claude:search" content="First screen of the NexoDim website. A white product page with a 3D model of the Zip4 home robot and short notes pointing to its parts. The arm rises on load and follows the pointer. Scrolling plays three more scenes: the robot from the front, the light going off with a single lamp on the robot, and a room in which the robot tidies up in a loop.">
+<link rel="icon" href="img/mark.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0a0a0a;--text:#666;--line:#c9c9cd;--gap:clamp(20px,5vw,72px);--H:min(100svh,1080px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.4 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}a{color:inherit}img{display:block}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;font-size:16px;text-decoration:none;transition:background .3s}
+.pill:hover{background:#3a3a3d}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:22px var(--gap)}
+.logo{display:flex;align-items:center;gap:12px}.logo img:first-child{width:38px}.logo img:last-child{width:68px}
+
+/* The page scrolls through four scenes while the screen stays in place. js/robot.js sets --p, --t1, --t2 and --t3 from the scroll position. */
+.scroll{height:440vh}
+.screen{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#fff 58%,#f1f1f3 84%,#e9e9ec)}
+.screen{isolation:isolate}
+#robot{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s}
+.ready #robot{opacity:1}
+/* The robot box. The 3D camera is set up for this box, so the robot keeps its place when the window changes. */
+.stage{position:absolute;left:50%;top:50%;height:var(--H);aspect-ratio:3/4;transform:translate(-50%,-49%);pointer-events:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage img{transform-origin:50% 22%;transform:translateX(calc(var(--p,0)*-15vw + var(--t2,0)*32vw)) scale(calc(1 + var(--p,0)*.55))}
+.load{position:absolute;inset:50% 0 auto;text-align:center;color:var(--text);font-size:15px}
+
+.tip{position:absolute;left:0;top:0;width:clamp(170px,16vw,230px);transform:translate(var(--tx,0),var(--ty,0));visibility:hidden}
+.ready .tip{visibility:visible}
+.tip b{display:block;font-weight:500;font-size:20px;letter-spacing:-.01em}
+.tip p{color:var(--text);font-size:16px;margin-top:4px}
+.tip::after{content:"";position:absolute;top:13px;height:1px;width:var(--len,80px);background:var(--line)}
+.tip.l{text-align:right}.tip.l::after{left:calc(100% + 12px);transform-origin:left}
+.tip.r::after{right:calc(100% + 12px);transform-origin:right}
+
+.say{position:absolute;left:var(--gap);bottom:clamp(28px,6vh,60px)}
+h1{font-weight:600;font-size:clamp(40px,4.1vw,64px);line-height:1.06;letter-spacing:-.035em}
+.more{position:absolute;right:var(--gap);bottom:clamp(28px,6vh,60px);width:clamp(240px,23vw,320px)}
+.more p{color:var(--text);margin-bottom:20px}
+.fade{opacity:calc(1 - var(--p,0)*2.6)}
+.gone{visibility:hidden}
+/* One text per scene */
+.key{position:absolute;width:min(36vw,520px);pointer-events:none}
+.key h2{font-weight:600;font-size:clamp(32px,3.4vw,54px);line-height:1.08;letter-spacing:-.035em}
+.key p{color:var(--text);margin-top:18px;max-width:27em}
+.caption{position:absolute;left:var(--gap);bottom:clamp(28px,6vh,60px);max-width:36em;color:var(--text);font-size:14px;opacity:var(--t3,0);pointer-events:none}
+.step{right:var(--gap);top:50%;opacity:var(--t1,0);transform:translateY(calc(-50% + (1 - var(--t1,0))*30px))}
+.safe{left:var(--gap);top:50%;opacity:var(--t2,0);transform:translateY(calc(-50% + (1 - var(--t2,0))*30px))}
+.chores{right:var(--gap);bottom:clamp(28px,6vh,60px);width:min(34vw,470px);opacity:var(--t3,0);transform:translateY(calc((1 - var(--t3,0))*24px))}
+/* While the light is off (scene 2), js/robot.js puts the class "dark" on the body */
+.picture .caption{display:none}       /* the fallback picture has no animation */
+.dark .safe h2{color:#f4f4f6}.dark .safe p{color:#a6a6ad}
+.dark header .logo img{filter:brightness(0) invert(1)}
+.dark header .pill{background:#fff;color:var(--ink)}.dark header .pill:hover{background:#d9d9de}
+
+/* Opening */
+@keyframes in{from{opacity:0;translate:0 14px}}
+@keyframes draw{from{scale:0 1}}
+@keyframes show{from{opacity:0}}
+.say,.more{animation:in .9s .5s cubic-bezier(.2,.7,.2,1) backwards}
+.ready .tip{animation:show .9s 1.5s backwards}
+.ready .tip::after{animation:draw .8s 1.7s cubic-bezier(.6,0,.2,1) backwards}
+
+/* Narrow screens: one column, the robot stays in its first pose and the scene texts follow as plain text */
+@media(max-width:1020px){
+ .scroll{height:auto}.screen{position:relative;height:auto;min-height:0;padding:104px var(--gap) 48px;background:#fff;display:flex;flex-direction:column}
+ .say,.more{position:static;width:auto}.say{order:0}h1{font-size:clamp(40px,10.5vw,68px)}
+ .more{order:1;margin-top:18px;max-width:34em}
+ .stage{order:2;position:relative;left:auto;top:auto;transform:none;height:auto;width:min(100%,540px);aspect-ratio:4/5;margin:8px auto 4px}
+ #robot{-webkit-mask-image:linear-gradient(#000 calc(var(--sb,100%) - 8px),transparent calc(var(--sb,100%) + 16px));mask-image:linear-gradient(#000 calc(var(--sb,100%) - 8px),transparent calc(var(--sb,100%) + 16px))}
+ .tip{position:static;width:auto;transform:none;padding:14px 0;border-top:1px solid #e3e3e6;order:3}.tip.l{text-align:left}.tip::after{display:none}
+ #tips{order:3;display:block}
+ .key{position:static;order:4;width:auto;opacity:1;transform:none;padding:34px 0 0;margin-top:20px;border-top:1px solid #e3e3e6}
+ .key h2{font-size:clamp(28px,7.4vw,44px)}.caption{display:none}
+ .fade{opacity:1}.stage img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><a class="logo" href="#top" aria-label="NexoDim home"><img src="img/mark.png" alt=""><img src="img/nxd.svg" alt="NxD"></a><a class="pill" href="mailto:ghong@nexodim.com">Contact us</a></header>
+<main class="scroll" id="top"><section class="screen" id="screen">
+  <canvas id="robot" role="img" aria-label="3D model of Zip4: a robot arm on a base with four wheels"></canvas>
+  <div class="stage" id="stage"><p class="load" id="load">Loading the 3D model</p><img id="poster" src="img/zip4-poster.webp" alt="Zip4: a robot arm on a base with four wheels" hidden></div>
+  <div class="fade" id="tips">
+    <div class="tip l" data-at="tool"><b>Simple tools</b><p>It is designed to change its tool for each job.</p></div>
+    <div class="tip r" data-at="elbow"><b>Small steps</b><p>It checks each step before the next one.</p></div>
+    <div class="tip r" data-at="camera"><b>AI on the robot</b><p>Video stays in your home.</p></div>
+  </div>
+  <div class="say fade"><h1>A home robot<br>that learns<br>new chores</h1></div>
+  <div class="more fade"><p>We are building Zip4 and its skill store. This 3D model is our current design.</p><a class="pill" href="https://youtu.be/Jsro7GjulOs">Watch our arm test</a></div>
+  <div class="key step"><h2>It does one step, checks it, then does the next.</h2></div>
+  <div class="key safe"><h2>It is designed to stop safely.</h2><p>We made our test arm fail on purpose 50 times. It noticed 46 times. Each time it noticed, it tried again and finished, or it stopped.</p></div>
+  <div class="key chores"><h2>It is made for the chores you do not want to do.</h2><p>Zip4 will start with small jobs around the house. Each skill from the store adds one more.</p></div>
+  <p class="caption">This animation shows our goal. It is not a recording of the robot.</p>
+</section></main>
+<script type="module" src="js/robot.js"></script></body></html>
