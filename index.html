@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
+@font-face{font-family:"NxD Sans";src:url(fonts/NxDSans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;--ink:#0a0a0a;--text:#666;--line:#c9c9cd;--gap:clamp(20px,5vw,72px);--H:min(100svh,1080px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.4 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -38,14 +39,14 @@ header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;j
 .tip.r::after{right:calc(100% + 12px);transform-origin:right}
 
 .say{position:absolute;left:var(--gap);bottom:clamp(28px,6vh,60px)}
-h1{font-weight:600;font-size:clamp(40px,4.1vw,64px);line-height:1.06;letter-spacing:-.035em}
+h1{font-family:"NxD Sans",Geist,system-ui,sans-serif;font-weight:700;font-size:clamp(44px,4.6vw,72px);line-height:1.04;letter-spacing:0}
 .more{position:absolute;right:var(--gap);bottom:clamp(28px,6vh,60px);width:clamp(240px,23vw,320px)}
 .more p{color:var(--text);margin-bottom:20px}
 .fade{opacity:calc(1 - var(--p,0)*2.6)}
 .gone{visibility:hidden}
 /* One text per scene */
 .key{position:absolute;width:min(36vw,520px);pointer-events:none}
-.key h2{font-weight:600;font-size:clamp(32px,3.4vw,54px);line-height:1.08;letter-spacing:-.035em}
+.key h2{font-family:"NxD Sans",Geist,system-ui,sans-serif;font-weight:700;font-size:clamp(35px,3.7vw,59px);line-height:1.08;letter-spacing:0;text-wrap:balance}
 .key p{color:var(--text);margin-top:18px;max-width:27em}
 .caption{position:absolute;left:var(--gap);bottom:clamp(28px,6vh,60px);max-width:36em;color:var(--text);font-size:14px;opacity:var(--t3,0);pointer-events:none}
 .step{right:var(--gap);top:50%;opacity:var(--t1,0);transform:translateY(calc(-50% + (1 - var(--t1,0))*30px))}
